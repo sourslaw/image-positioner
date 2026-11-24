@@ -508,20 +508,20 @@ export default function App() {
           <h2>Coordinates (native base pixels)</h2>
           <dl>
             <div>
-              <dt>Top (y1)</dt>
-              <dd>{coords.y1}</dd>
-            </div>
-            <div>
-              <dt>Bottom (y2)</dt>
-              <dd>{coords.y2}</dd>
-            </div>
-            <div>
               <dt>Left (x1)</dt>
               <dd>{coords.x1}</dd>
             </div>
             <div>
+              <dt>Top (y1)</dt>
+              <dd>{coords.y1}</dd>
+            </div>
+            <div>
               <dt>Right (x2)</dt>
               <dd>{coords.x2}</dd>
+            </div>
+            <div>
+              <dt>Bottom (y2)</dt>
+              <dd>{coords.y2}</dd>
             </div>
             <div>
               <dt>Overlay native dimensions</dt>
@@ -557,7 +557,7 @@ export default function App() {
             <div className="cropper-wrap">
               <Cropper
                 src={overlayUrl}
-                style={{ height: 360, width: "100%" }}
+                style={{ height: "100%", width: "100%" }}
                 initialAspectRatio={1}
                 guides
                 viewMode={1}
