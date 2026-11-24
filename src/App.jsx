@@ -25,6 +25,7 @@ export default function App() {
   const [baseRender, setBaseRender] = useState({ width: 0, height: 0 });
   const [overlayNatural, setOverlayNatural] = useState({ width: 0, height: 0 });
   const [overlay, setOverlay] = useState({ x: 0, y: 0, width: 0 });
+  const [overlayOpacity, setOverlayOpacity] = useState(0.7);
   const [clampInside, setClampInside] = useState(true);
   const [selected, setSelected] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -322,6 +323,7 @@ export default function App() {
                   aria-label="Overlay image. Drag to move. Use arrow keys to nudge."
                   style={{
                     width: `${overlay.width}px`,
+                    opacity: overlayOpacity,
                     transform: `translate(${overlay.x}px, ${overlay.y}px)`,
                   }}
                   onClick={(e) => {
@@ -369,6 +371,24 @@ export default function App() {
               value={overlay.width || 40}
               onChange={onResizeWidth}
               disabled={!overlayUrl || !baseUrl || overlayNatural.width === 0}
+            />
+
+            <label htmlFor="overlay-opacity">
+              Overlay opacity ({Math.round(overlayOpacity * 100)}%)
+            </label>
+            <input
+              id="overlay-opacity"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={Math.round(overlayOpacity * 100)}
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                if (!Number.isFinite(next)) return;
+                setOverlayOpacity(clamp(next / 100, 0, 1));
+              }}
+              disabled={!overlayUrl}
             />
           </div>
         </div>

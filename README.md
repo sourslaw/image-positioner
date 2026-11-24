@@ -7,6 +7,7 @@ Single-page React app (Vite) for placing an overlay image on top of a base image
 - Base and overlay image upload (`image/*`)
 - Native pointer-event drag (`onPointerDown`/`Move`/`Up` with pointer capture)
 - Overlay resize slider with aspect-ratio lock
+- Overlay opacity slider for easier alignment
 - Optional boundary clamping (enabled by default)
 - Keyboard precision nudge:
   - Arrow keys = 1 native pixel
