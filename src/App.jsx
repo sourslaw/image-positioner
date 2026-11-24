@@ -317,7 +317,14 @@ export default function App() {
   const applyCrop = () => {
     const cropper = cropperRef.current?.cropper;
     if (!cropper) return;
-    const canvas = cropper.getCroppedCanvas();
+    const cropData = cropper.getData(true);
+    const outputWidth = Math.max(1, Math.round(cropData.width || 0));
+    const outputHeight = Math.max(1, Math.round(cropData.height || 0));
+    const canvas = cropper.getCroppedCanvas({
+      width: outputWidth,
+      height: outputHeight,
+      imageSmoothingEnabled: false,
+    });
     if (!canvas) {
       window.alert("Failed to create cropped image.");
       return;
@@ -331,6 +338,26 @@ export default function App() {
       setProcessedOverlayUrl((prev) => {
         if (prev) URL.revokeObjectURL(prev);
         return nextUrl;
+      });
+      const nextAspect = canvas.width > 0 && canvas.height > 0
+        ? canvas.width / canvas.height
+        : 1;
+      const nativeScreenWidth =
+        baseRender.width > 0 && baseNatural.width > 0
+          ? canvas.width / (baseNatural.width / baseRender.width)
+          : canvas.width;
+      const maxWidthFromHeight =
+        baseRender.height > 0 ? baseRender.height * nextAspect : Infinity;
+      const maxWidthFromBase =
+        baseRender.width > 0 ? baseRender.width : Infinity;
+      const maxAllowedWidth = clampInside
+        ? Math.max(1, Math.min(maxWidthFromBase, maxWidthFromHeight))
+        : Infinity;
+      const nextWidth = clamp(nativeScreenWidth, 1, maxAllowedWidth);
+      const nextHeight = nextWidth / nextAspect;
+      setOverlay((prev) => {
+        const constrained = clampPosition(prev.x, prev.y, nextWidth, nextHeight);
+        return { ...prev, x: constrained.x, y: constrained.y, width: nextWidth };
       });
       setCropEditorOpen(false);
     }, "image/png");
