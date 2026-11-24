@@ -1,4 +1,4 @@
-# Image Overlay Positioner
+# Image-Positioner
 
 Single-page React app (Vite) for placing an overlay image on top of a base image while reading out overlay edges in the base image's true native pixel coordinates.
 

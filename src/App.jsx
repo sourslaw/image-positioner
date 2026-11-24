@@ -278,7 +278,7 @@ export default function App() {
 
   return (
     <div className="app" onClick={() => setSelected(false)}>
-      <h1>Image Overlay Positioner</h1>
+      <h1>Image-Positioner</h1>
 
       <div className="controls">
         <label>
