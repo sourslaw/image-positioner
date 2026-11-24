@@ -16,6 +16,7 @@ body {
 .app {
   min-height: 100vh;
   padding: 1rem;
+  padding-inline: clamp(1rem, 4vw, 3rem);
   user-select: none;
 }
 
@@ -48,6 +49,8 @@ h1 {
   grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
   gap: 1rem;
   align-items: start;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .workspace {
@@ -102,6 +105,22 @@ h1 {
   display: grid;
   gap: 0.4rem;
   max-width: min(800px, 100%);
+}
+
+.crop-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.crop-actions button {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #4a4a4a;
+  border-radius: 6px;
+  background: #2a2a2a;
+  color: inherit;
+  cursor: pointer;
 }
 
 .panel {
@@ -159,6 +178,50 @@ h1 {
   border: 1px dashed #555;
   color: #bbb;
   border-radius: 8px;
+}
+
+.crop-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 20;
+}
+
+.crop-modal {
+  width: min(820px, 100%);
+  background: #1a1a1a;
+  border: 1px solid #3d3d3d;
+  border-radius: 8px;
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.crop-modal h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.cropper-wrap {
+  min-height: 360px;
+}
+
+.crop-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.crop-modal-actions button {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #4a4a4a;
+  border-radius: 6px;
+  background: #2a2a2a;
+  color: inherit;
+  cursor: pointer;
 }
 
 @media (max-width: 960px) {

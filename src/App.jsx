@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Cropper } from "react-cropper";
+import "cropperjs/dist/cropper.css";
 
 function clamp(value, min, max) {
   if (Number.isNaN(value)) return min;
@@ -10,6 +12,7 @@ function clamp(value, min, max) {
 export default function App() {
   const baseImgRef = useRef(null);
   const overlayNodeRef = useRef(null);
+  const cropperRef = useRef(null);
   const dragStateRef = useRef({
     active: false,
     pointerId: null,
@@ -21,6 +24,7 @@ export default function App() {
 
   const [baseUrl, setBaseUrl] = useState("");
   const [overlayUrl, setOverlayUrl] = useState("");
+  const [processedOverlayUrl, setProcessedOverlayUrl] = useState("");
   const [baseNatural, setBaseNatural] = useState({ width: 0, height: 0 });
   const [baseRender, setBaseRender] = useState({ width: 0, height: 0 });
   const [overlayNatural, setOverlayNatural] = useState({ width: 0, height: 0 });
@@ -29,6 +33,9 @@ export default function App() {
   const [clampInside, setClampInside] = useState(true);
   const [selected, setSelected] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [cropEditorOpen, setCropEditorOpen] = useState(false);
+  const [cropRotationDeg, setCropRotationDeg] = useState(0);
+  const activeOverlayUrl = processedOverlayUrl || overlayUrl;
 
   const overlayAspect =
     overlayNatural.width > 0 && overlayNatural.height > 0
@@ -71,9 +78,20 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (baseUrl) URL.revokeObjectURL(baseUrl);
+    };
+  }, [baseUrl]);
+
+  useEffect(() => {
+    return () => {
       if (overlayUrl) URL.revokeObjectURL(overlayUrl);
     };
-  }, [baseUrl, overlayUrl]);
+  }, [overlayUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (processedOverlayUrl) URL.revokeObjectURL(processedOverlayUrl);
+    };
+  }, [processedOverlayUrl]);
 
   useEffect(() => {
     const img = baseImgRef.current;
@@ -87,6 +105,25 @@ export default function App() {
   }, [baseUrl]);
 
   useEffect(() => {
+    if (!activeOverlayUrl) {
+      setOverlayNatural({ width: 0, height: 0 });
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      setOverlayNatural({ width: img.naturalWidth, height: img.naturalHeight });
+    };
+    img.onerror = () => {
+      setOverlayNatural({ width: 0, height: 0 });
+    };
+    img.src = activeOverlayUrl;
+    return () => {
+      img.onload = null;
+      img.onerror = null;
+    };
+  }, [activeOverlayUrl]);
+
+  useEffect(() => {
     if (!overlayNatural.width || !overlayNatural.height || overlay.width > 0) return;
     if (baseRender.width > 0) {
       const defaultWidth = Math.min(
@@ -98,22 +135,6 @@ export default function App() {
     }
     setOverlay({ x: 0, y: 0, width: Math.max(40, overlayNatural.width * 0.2) });
   }, [overlay.width, overlayNatural.width, overlayNatural.height, baseRender.width]);
-
-  useEffect(() => {
-    if (!overlayUrl) return;
-    const img = new Image();
-    img.onload = () => {
-      setOverlayNatural({ width: img.naturalWidth, height: img.naturalHeight });
-    };
-    img.onerror = () => {
-      setOverlayNatural({ width: 0, height: 0 });
-    };
-    img.src = overlayUrl;
-    return () => {
-      img.onload = null;
-      img.onerror = null;
-    };
-  }, [overlayUrl]);
 
   useEffect(() => {
     if (
@@ -131,7 +152,12 @@ export default function App() {
     );
     if (overlay.width > maxAllowedWidth) {
       const nextHeight = maxAllowedWidth / overlayAspect;
-      const constrained = clampPosition(overlay.x, overlay.y, maxAllowedWidth, nextHeight);
+      const constrained = clampPosition(
+        overlay.x,
+        overlay.y,
+        maxAllowedWidth,
+        nextHeight
+      );
       setOverlay({ x: constrained.x, y: constrained.y, width: maxAllowedWidth });
     }
   }, [
@@ -155,7 +181,15 @@ export default function App() {
     if (constrained.x !== overlay.x || constrained.y !== overlay.y) {
       setOverlay((prev) => ({ ...prev, ...constrained }));
     }
-  }, [clampInside, baseRender.width, baseRender.height, overlayHeight, overlay.x, overlay.y, overlay.width]);
+  }, [
+    clampInside,
+    baseRender.width,
+    baseRender.height,
+    overlayHeight,
+    overlay.x,
+    overlay.y,
+    overlay.width,
+  ]);
 
   const coords = useMemo(() => {
     const x1 = Math.round(overlay.x * scaleX);
@@ -179,13 +213,19 @@ export default function App() {
     const file = event.target.files?.[0];
     if (!file) return;
     setObjectUrl(file, setOverlayUrl);
+    setProcessedOverlayUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return "";
+    });
+    setCropEditorOpen(false);
+    setCropRotationDeg(0);
     setOverlayNatural({ width: 0, height: 0 });
     setOverlay({ x: 0, y: 0, width: 0 });
     setSelected(false);
   };
 
   const onPointerDown = (event) => {
-    if (!overlayUrl) return;
+    if (!activeOverlayUrl) return;
     dragStateRef.current = {
       active: true,
       pointerId: event.pointerId,
@@ -267,6 +307,35 @@ export default function App() {
     }
   };
 
+  const onCropRotationChange = (event) => {
+    const nextRotation = clamp(Number(event.target.value), -180, 180);
+    if (!Number.isFinite(nextRotation)) return;
+    setCropRotationDeg(nextRotation);
+    cropperRef.current?.cropper.rotateTo(nextRotation);
+  };
+
+  const applyCrop = () => {
+    const cropper = cropperRef.current?.cropper;
+    if (!cropper) return;
+    const canvas = cropper.getCroppedCanvas();
+    if (!canvas) {
+      window.alert("Failed to create cropped image.");
+      return;
+    }
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        window.alert("Failed to generate cropped image.");
+        return;
+      }
+      const nextUrl = URL.createObjectURL(blob);
+      setProcessedOverlayUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return nextUrl;
+      });
+      setCropEditorOpen(false);
+    }, "image/png");
+  };
+
   const sliderMax = (() => {
     if (baseRender.width <= 0) return Math.max(800, Math.ceil(overlay.width || 40));
     const widthByHeight =
@@ -314,7 +383,7 @@ export default function App() {
                 onLoad={updateBaseScale}
               />
 
-              {overlayUrl && overlay.width > 0 && (
+              {activeOverlayUrl && overlay.width > 0 && (
                 <div
                   className={`overlay ${selected ? "selected" : ""}`}
                   ref={overlayNodeRef}
@@ -340,17 +409,7 @@ export default function App() {
                   onPointerCancel={onPointerUp}
                   onKeyDown={onOverlayKeyDown}
                 >
-                  <img
-                    src={overlayUrl}
-                    alt="Overlay"
-                    draggable={false}
-                    onLoad={(e) =>
-                      setOverlayNatural({
-                        width: e.currentTarget.naturalWidth,
-                        height: e.currentTarget.naturalHeight,
-                      })
-                    }
-                  />
+                  <img src={activeOverlayUrl} alt="Overlay" draggable={false} />
                 </div>
               )}
             </div>
@@ -370,7 +429,7 @@ export default function App() {
               step={1}
               value={overlay.width || 40}
               onChange={onResizeWidth}
-              disabled={!overlayUrl || !baseUrl || overlayNatural.width === 0}
+              disabled={!activeOverlayUrl || !baseUrl || overlayNatural.width === 0}
             />
 
             <label htmlFor="overlay-opacity">
@@ -388,8 +447,33 @@ export default function App() {
                 if (!Number.isFinite(next)) return;
                 setOverlayOpacity(clamp(next / 100, 0, 1));
               }}
-              disabled={!overlayUrl}
+              disabled={!activeOverlayUrl}
             />
+
+            <div className="crop-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setCropEditorOpen(true);
+                  setCropRotationDeg(0);
+                }}
+                disabled={!overlayUrl}
+              >
+                Crop / Rotate overlay
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setProcessedOverlayUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return "";
+                  })
+                }
+                disabled={!processedOverlayUrl}
+              >
+                Reset crop
+              </button>
+            </div>
           </div>
         </div>
 
@@ -438,6 +522,48 @@ export default function App() {
           {copied && <p className="copied">Copied!</p>}
         </aside>
       </div>
+
+      {cropEditorOpen && overlayUrl && (
+        <div className="crop-modal-backdrop" onClick={() => setCropEditorOpen(false)}>
+          <div className="crop-modal" onClick={(event) => event.stopPropagation()}>
+            <h2>Crop and rotate overlay</h2>
+            <div className="cropper-wrap">
+              <Cropper
+                src={overlayUrl}
+                style={{ height: 360, width: "100%" }}
+                initialAspectRatio={1}
+                guides
+                viewMode={1}
+                background={false}
+                responsive
+                autoCropArea={0.9}
+                checkOrientation={false}
+                ref={cropperRef}
+              />
+            </div>
+            <label htmlFor="crop-rotation">
+              Rotation ({cropRotationDeg.toFixed(1)}°)
+            </label>
+            <input
+              id="crop-rotation"
+              type="range"
+              min={-180}
+              max={180}
+              step={0.1}
+              value={cropRotationDeg}
+              onChange={onCropRotationChange}
+            />
+            <div className="crop-modal-actions">
+              <button type="button" onClick={() => setCropEditorOpen(false)}>
+                Cancel
+              </button>
+              <button type="button" onClick={applyCrop}>
+                Apply crop
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
