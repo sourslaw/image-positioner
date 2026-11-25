@@ -11,6 +11,8 @@ export function useCropExport({
   const [cropEditorOpen, setCropEditorOpen] = useState(false);
   const [cropRotationDeg, setCropRotationDeg] = useState(0);
   const [croppedOverlayExport, setCroppedOverlayExport] = useState(null);
+  const [originalCropImageData, setOriginalCropImageData] = useState(null);
+  const [maskEditorOpen, setMaskEditorOpen] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
   const [isRemovingBackground, setIsRemovingBackground] = useState(false);
 
@@ -44,9 +46,31 @@ export function useCropExport({
       image.src = blobUrl;
     });
 
+  const getPngBlobFromImageData = (imageData) =>
+    new Promise((resolve, reject) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = imageData.width;
+      canvas.height = imageData.height;
+      const context = canvas.getContext("2d");
+      if (!context) {
+        reject(new Error("Could not create export canvas."));
+        return;
+      }
+      context.putImageData(imageData, 0, 0);
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error("Could not encode PNG."));
+          return;
+        }
+        resolve(blob);
+      }, "image/png");
+    });
+
   const clearProcessedOverlay = () => {
     processedOverlayImage.clear();
     setCroppedOverlayExport(null);
+    setOriginalCropImageData(null);
+    setMaskEditorOpen(false);
     setExportStatus("");
   };
 
@@ -100,6 +124,9 @@ export function useCropExport({
         width: canvas.width,
         height: canvas.height,
       });
+      setOriginalCropImageData(
+        new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height)
+      );
       setExportStatus("");
       applyCroppedDimensions(canvas.width, canvas.height);
       setCropEditorOpen(false);
@@ -181,6 +208,38 @@ export function useCropExport({
     }
   };
 
+  const openMaskEditor = () => {
+    if (!croppedOverlayExport || !originalCropImageData) return;
+    setMaskEditorOpen(true);
+  };
+
+  const closeMaskEditor = () => {
+    setMaskEditorOpen(false);
+  };
+
+  const applyMaskEdits = async (nextImageData) => {
+    try {
+      const pngBlob = await getPngBlobFromImageData(nextImageData);
+      processedOverlayImage.setUrl(URL.createObjectURL(pngBlob));
+      setCroppedOverlayExport({
+        pngBlob,
+        imageData: nextImageData,
+        width: nextImageData.width,
+        height: nextImageData.height,
+      });
+      setMaskEditorOpen(false);
+      setExportStatus("Applied mask edits.");
+    } catch (error) {
+      console.error("Applying mask edits failed:", error);
+      const message =
+        error && typeof error === "object" && "message" in error
+          ? String(error.message)
+          : String(error);
+      setExportStatus(`Mask edit failed: ${message}`);
+      window.alert(`Mask edit failed: ${message}`);
+    }
+  };
+
   const croppedExportSize = croppedOverlayExport
     ? { width: croppedOverlayExport.width, height: croppedOverlayExport.height }
     : null;
@@ -189,6 +248,8 @@ export function useCropExport({
     cropEditorOpen,
     cropRotationDeg,
     croppedOverlayExport,
+    originalCropImageData,
+    maskEditorOpen,
     exportStatus,
     isRemovingBackground,
     croppedExportSize,
@@ -198,6 +259,9 @@ export function useCropExport({
     onCropRotationChange,
     applyCrop,
     removeBackgroundFromCrop,
+    openMaskEditor,
+    closeMaskEditor,
+    applyMaskEdits,
     exportOverlayPng,
     exportOverlayJxl,
   };

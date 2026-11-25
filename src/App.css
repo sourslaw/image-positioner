@@ -125,11 +125,12 @@ h1 {
 
 .export-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .export-actions button {
-  flex: 1;
+  flex: 1 1 180px;
   padding: 0.5rem;
   border: 1px solid #4a4a4a;
   border-radius: 6px;
@@ -246,6 +247,65 @@ h1 {
   background: #2a2a2a;
   color: inherit;
   cursor: pointer;
+}
+
+.mask-modal {
+  width: min(90vw, 1100px);
+  height: min(92vh, 980px);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.mask-editor-controls {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.mask-editor-controls label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.mask-mode-toggle {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mask-mode-toggle button {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #4a4a4a;
+  border-radius: 6px;
+  background: #2a2a2a;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mask-mode-toggle button.active {
+  border-color: #5ea0ff;
+}
+
+.mask-editor-wrap {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid #3d3d3d;
+  border-radius: 6px;
+  background-image:
+    linear-gradient(45deg, #2c2c2c 25%, transparent 25%),
+    linear-gradient(-45deg, #2c2c2c 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #2c2c2c 75%),
+    linear-gradient(-45deg, transparent 75%, #2c2c2c 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  display: grid;
+  place-items: center;
+}
+
+.mask-canvas {
+  touch-action: none;
+  cursor: crosshair;
+  image-rendering: auto;
+  max-width: 100%;
+  display: block;
 }
 
 @media (max-width: 960px) {

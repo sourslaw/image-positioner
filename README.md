@@ -11,6 +11,7 @@ Single-page React app (Vite) for placing an overlay image on top of a base image
 - Overlay crop + rotation editor powered by react-cropper
 - Cropped output preserves native crop pixel dimensions
 - One-click auto background removal on the cropped overlay (IMG.LY in-browser model)
+- Keep/Remove brush correction panel for manual mask refinement after auto-removal
 - Post-crop overlay export options:
   - Export as PNG (transparent background preserved)
   - Export as JPEG XL (lossless encode, transparent background preserved)

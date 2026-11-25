@@ -3,6 +3,7 @@ import { TopControls } from "./components/TopControls";
 import { OverlayControls } from "./components/OverlayControls";
 import { CoordinatesPanel } from "./components/CoordinatesPanel";
 import { CropModal } from "./components/CropModal";
+import { MaskEditorModal } from "./components/MaskEditorModal";
 import { useRevocableObjectUrl } from "./hooks/useRevocableObjectUrl";
 import { useOverlayTransform } from "./hooks/useOverlayTransform";
 import { useCropExport } from "./hooks/useCropExport";
@@ -114,6 +115,9 @@ export default function App() {
             hasProcessedOverlay={Boolean(processedOverlayImage.url)}
             hasCroppedOverlayExport={Boolean(cropExport.croppedOverlayExport)}
             isRemovingBackground={cropExport.isRemovingBackground}
+            hasMaskEditorData={Boolean(
+              cropExport.croppedOverlayExport && cropExport.originalCropImageData
+            )}
             exportStatus={cropExport.exportStatus}
             croppedExportSize={cropExport.croppedExportSize}
             onResizeWidth={overlayTransform.onResizeWidth}
@@ -121,6 +125,7 @@ export default function App() {
             onOpenCropEditor={cropExport.openCropEditor}
             onResetCrop={cropExport.clearProcessedOverlay}
             onRemoveBackground={cropExport.removeBackgroundFromCrop}
+            onOpenMaskEditor={cropExport.openMaskEditor}
             onExportJxl={cropExport.exportOverlayJxl}
             onExportPng={cropExport.exportOverlayPng}
           />
@@ -146,6 +151,17 @@ export default function App() {
           onApplyCrop={cropExport.applyCrop}
         />
       )}
+
+      {cropExport.maskEditorOpen &&
+        cropExport.croppedOverlayExport &&
+        cropExport.originalCropImageData && (
+          <MaskEditorModal
+            originalImageData={cropExport.originalCropImageData}
+            currentImageData={cropExport.croppedOverlayExport.imageData}
+            onApply={cropExport.applyMaskEdits}
+            onClose={cropExport.closeMaskEditor}
+          />
+        )}
     </div>
   );
 }
