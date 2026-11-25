@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clamp } from "../lib/uiUtils";
 
 export function useOverlayTransform({ baseImageUrl, activeOverlayUrl, clampInside }) {
@@ -29,15 +29,18 @@ export function useOverlayTransform({ baseImageUrl, activeOverlayUrl, clampInsid
   const scaleX = baseRender.width > 0 ? baseNatural.width / baseRender.width : 1;
   const scaleY = baseRender.height > 0 ? baseNatural.height / baseRender.height : 1;
 
-  const clampPosition = (x, y, width, height) => {
-    if (!clampInside || baseRender.width <= 0 || baseRender.height <= 0) {
-      return { x, y };
-    }
-    return {
-      x: clamp(x, 0, Math.max(0, baseRender.width - width)),
-      y: clamp(y, 0, Math.max(0, baseRender.height - height)),
-    };
-  };
+  const clampPosition = useCallback(
+    (x, y, width, height) => {
+      if (!clampInside || baseRender.width <= 0 || baseRender.height <= 0) {
+        return { x, y };
+      }
+      return {
+        x: clamp(x, 0, Math.max(0, baseRender.width - width)),
+        y: clamp(y, 0, Math.max(0, baseRender.height - height)),
+      };
+    },
+    [clampInside, baseRender.width, baseRender.height]
+  );
 
   const updateBaseScale = () => {
     const img = baseImgRef.current;
@@ -105,7 +108,16 @@ export function useOverlayTransform({ baseImageUrl, activeOverlayUrl, clampInsid
       const constrained = clampPosition(overlay.x, overlay.y, maxAllowedWidth, nextHeight);
       setOverlay({ x: constrained.x, y: constrained.y, width: maxAllowedWidth });
     }
-  }, [clampInside, overlay.width, overlay.x, overlay.y, baseRender.width, baseRender.height, overlayAspect]);
+  }, [
+    clampInside,
+    overlay.width,
+    overlay.x,
+    overlay.y,
+    baseRender.width,
+    baseRender.height,
+    overlayAspect,
+    clampPosition,
+  ]);
 
   useEffect(() => {
     if (!overlay.width) return;
@@ -113,7 +125,16 @@ export function useOverlayTransform({ baseImageUrl, activeOverlayUrl, clampInsid
     if (constrained.x !== overlay.x || constrained.y !== overlay.y) {
       setOverlay((prev) => ({ ...prev, ...constrained }));
     }
-  }, [clampInside, baseRender.width, baseRender.height, overlayHeight, overlay.x, overlay.y, overlay.width]);
+  }, [
+    clampInside,
+    baseRender.width,
+    baseRender.height,
+    overlayHeight,
+    overlay.x,
+    overlay.y,
+    overlay.width,
+    clampPosition,
+  ]);
 
   const coords = useMemo(() => {
     const x1 = Math.round(overlay.x * scaleX);

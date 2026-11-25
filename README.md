@@ -28,6 +28,7 @@ Single-page React app (Vite) for placing an overlay image on top of a base image
 ```bash
 npm install
 npm run dev
+npm run lint
 ```
 
 Open the Vite URL shown in terminal.
