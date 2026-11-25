@@ -10,6 +10,9 @@ Single-page React app (Vite) for placing an overlay image on top of a base image
 - Overlay opacity slider for easier alignment
 - Overlay crop + rotation editor powered by react-cropper
 - Cropped output preserves native crop pixel dimensions
+- Post-crop overlay export options:
+  - Export as PNG (transparent background preserved)
+  - Export as JPEG XL (lossless encode, transparent background preserved)
 - Optional boundary clamping (enabled by default)
 - Keyboard precision nudge:
   - Arrow keys = 1 native pixel
@@ -28,3 +31,16 @@ npm run dev
 ```
 
 Open the Vite URL shown in terminal.
+
+## Code organization
+
+- `src/App.jsx` keeps app-level state and wires feature flows.
+- `src/components/` contains presentational UI sections:
+  - `TopControls.jsx`
+  - `OverlayControls.jsx`
+  - `CoordinatesPanel.jsx`
+  - `CropModal.jsx`
+- `src/hooks/useRevocableObjectUrl.js` centralizes object URL lifecycle/revocation.
+- `src/hooks/useOverlayTransform.js` owns overlay movement, sizing, constraints, and coordinate math.
+- `src/hooks/useCropExport.js` owns crop modal state plus PNG/JPEG XL export behavior.
+- `src/lib/uiUtils.js` contains shared pure helpers (`clamp`, `downloadBlob`).
