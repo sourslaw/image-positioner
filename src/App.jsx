@@ -113,12 +113,14 @@ export default function App() {
             hasOverlayFile={Boolean(overlayImage.url)}
             hasProcessedOverlay={Boolean(processedOverlayImage.url)}
             hasCroppedOverlayExport={Boolean(cropExport.croppedOverlayExport)}
+            isRemovingBackground={cropExport.isRemovingBackground}
             exportStatus={cropExport.exportStatus}
             croppedExportSize={cropExport.croppedExportSize}
             onResizeWidth={overlayTransform.onResizeWidth}
             onOpacityChange={overlayTransform.setOverlayOpacity}
             onOpenCropEditor={cropExport.openCropEditor}
             onResetCrop={cropExport.clearProcessedOverlay}
+            onRemoveBackground={cropExport.removeBackgroundFromCrop}
             onExportJxl={cropExport.exportOverlayJxl}
             onExportPng={cropExport.exportOverlayPng}
           />

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { encode as encodeJxl } from "jpegxl/upload";
+import { removeBackground } from "@imgly/background-removal";
 import { clamp, downloadBlob } from "../lib/uiUtils";
 
 export function useCropExport({
@@ -11,6 +12,37 @@ export function useCropExport({
   const [cropRotationDeg, setCropRotationDeg] = useState(0);
   const [croppedOverlayExport, setCroppedOverlayExport] = useState(null);
   const [exportStatus, setExportStatus] = useState("");
+  const [isRemovingBackground, setIsRemovingBackground] = useState(false);
+
+  const getImageDataFromBlob = (blob) =>
+    new Promise((resolve, reject) => {
+      const blobUrl = URL.createObjectURL(blob);
+      const image = new Image();
+      image.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          const context = canvas.getContext("2d");
+          if (!context) {
+            reject(new Error("Could not read output image."));
+            return;
+          }
+          context.drawImage(image, 0, 0);
+          const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+          resolve(imageData);
+        } catch (error) {
+          reject(error);
+        } finally {
+          URL.revokeObjectURL(blobUrl);
+        }
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(blobUrl);
+        reject(new Error("Could not load output image."));
+      };
+      image.src = blobUrl;
+    });
 
   const clearProcessedOverlay = () => {
     processedOverlayImage.clear();
@@ -119,6 +151,36 @@ export function useCropExport({
     }
   };
 
+  const removeBackgroundFromCrop = async () => {
+    if (!croppedOverlayExport || isRemovingBackground) return;
+    try {
+      setIsRemovingBackground(true);
+      setExportStatus("Removing background...");
+      const resultBlob = await removeBackground(croppedOverlayExport.pngBlob, {
+        output: { format: "image/png", type: "foreground" },
+      });
+      const imageData = await getImageDataFromBlob(resultBlob);
+      processedOverlayImage.setUrl(URL.createObjectURL(resultBlob));
+      setCroppedOverlayExport({
+        pngBlob: resultBlob,
+        imageData,
+        width: imageData.width,
+        height: imageData.height,
+      });
+      setExportStatus("Background removed. Review and export if it looks good.");
+    } catch (error) {
+      console.error("Background removal failed:", error);
+      const message =
+        error && typeof error === "object" && "message" in error
+          ? String(error.message)
+          : String(error);
+      setExportStatus(`Background removal failed: ${message}`);
+      window.alert(`Background removal failed: ${message}`);
+    } finally {
+      setIsRemovingBackground(false);
+    }
+  };
+
   const croppedExportSize = croppedOverlayExport
     ? { width: croppedOverlayExport.width, height: croppedOverlayExport.height }
     : null;
@@ -128,12 +190,14 @@ export function useCropExport({
     cropRotationDeg,
     croppedOverlayExport,
     exportStatus,
+    isRemovingBackground,
     croppedExportSize,
     openCropEditor,
     closeCropEditor,
     clearProcessedOverlay,
     onCropRotationChange,
     applyCrop,
+    removeBackgroundFromCrop,
     exportOverlayPng,
     exportOverlayJxl,
   };
