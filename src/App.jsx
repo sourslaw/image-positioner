@@ -9,9 +9,17 @@ import { useOverlayTransform } from "./hooks/useOverlayTransform";
 import { useCropExport } from "./hooks/useCropExport";
 import "cropperjs/dist/cropper.css";
 
+const PAGES = {
+  viewer: "Viewer",
+  about: "About",
+  notes: "Notes",
+  demo: "Demo",
+};
+
 export default function App() {
   const cropperRef = useRef(null);
   const [clampInside, setClampInside] = useState(true);
+  const [activePage, setActivePage] = useState("viewer");
 
   const baseImage = useRevocableObjectUrl();
   const overlayImage = useRevocableObjectUrl();
@@ -46,10 +54,8 @@ export default function App() {
     overlayTransform.resetOverlayState();
   };
 
-  return (
-    <div className="app" onClick={() => overlayTransform.setSelected(false)}>
-      <h1>Image-Positioner</h1>
-
+  const renderViewer = () => (
+    <div className="viewer-page" onClick={() => overlayTransform.setSelected(false)}>
       <TopControls
         clampInside={clampInside}
         onClampInsideChange={setClampInside}
@@ -162,6 +168,69 @@ export default function App() {
             onClose={cropExport.closeMaskEditor}
           />
         )}
+    </div>
+  );
+
+  return (
+    <div className="app">
+      <h1>Image-Positioner</h1>
+      <nav className="page-nav" aria-label="Page navigation">
+        {Object.entries(PAGES).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className={activePage === key ? "active" : ""}
+            onClick={() => setActivePage(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="page-content">
+        {activePage === "viewer" && renderViewer()}
+        {activePage === "about" && (
+          <section className="info-page">
+            <h2>About</h2>
+            <p>
+              Image-Positioner is a browser-based tool for overlay alignment, crop refinement,
+              and transparent export workflows.
+            </p>
+            <ul>
+              <li>Align and scale an overlay against a base image.</li>
+              <li>Crop/rotate overlays at native dimensions.</li>
+              <li>Use auto + manual background removal before export.</li>
+              <li>Export transparent PNG or JPEG XL output.</li>
+            </ul>
+          </section>
+        )}
+        {activePage === "notes" && (
+          <section className="info-page">
+            <h2>Notes</h2>
+            <p>This project includes working notes in the repository’s notes folder:</p>
+            <ul>
+              <li>IIIF flap movement data and structure notes</li>
+              <li>IIIF 3D discourse references for Presentation API 4.0</li>
+              <li>Universal Viewer Choice behavior notes</li>
+              <li>Flap/hinge extension draft specification (v0.1)</li>
+            </ul>
+          </section>
+        )}
+        {activePage === "demo" && (
+          <section className="info-page">
+            <h2>Demo</h2>
+            <p>
+              Use this page for walkthroughs and quick demos while keeping the core editing
+              workflow on the Viewer page.
+            </p>
+            <ul>
+              <li>Open Viewer to upload and align images.</li>
+              <li>Apply crop/background removal as needed.</li>
+              <li>Return here to present the flow steps.</li>
+            </ul>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

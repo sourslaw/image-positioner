@@ -4,6 +4,7 @@ Single-page React app (Vite) for placing an overlay image on top of a base image
 
 ## Features
 
+- In-app page navigation: `Viewer`, `About`, `Notes`, `Demo`
 - Base and overlay image upload (`image/*`)
 - Native pointer-event drag (`onPointerDown`/`Move`/`Up` with pointer capture)
 - Overlay resize slider with aspect-ratio lock
