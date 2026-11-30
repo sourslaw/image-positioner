@@ -9,12 +9,16 @@ export function OverlayControls({
   hasOverlayFile,
   hasProcessedOverlay,
   hasCroppedOverlayExport,
+  isRemovingBackground,
+  hasMaskEditorData,
   exportStatus,
   croppedExportSize,
   onResizeWidth,
   onOpacityChange,
   onOpenCropEditor,
   onResetCrop,
+  onRemoveBackground,
+  onOpenMaskEditor,
   onExportJxl,
   onExportPng,
 }) {
@@ -62,6 +66,16 @@ export function OverlayControls({
       </div>
 
       <div className="export-actions">
+        <button
+          type="button"
+          onClick={onRemoveBackground}
+          disabled={!hasCroppedOverlayExport || isRemovingBackground}
+        >
+          {isRemovingBackground ? "Removing background..." : "Auto Remove Background"}
+        </button>
+        <button type="button" onClick={onOpenMaskEditor} disabled={!hasMaskEditorData}>
+          Refine Keep/Remove
+        </button>
         <button type="button" onClick={onExportJxl} disabled={!hasCroppedOverlayExport}>
           Export as JPEG XL
         </button>
