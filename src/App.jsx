@@ -4,14 +4,20 @@ import { OverlayControls } from "./components/OverlayControls";
 import { CoordinatesPanel } from "./components/CoordinatesPanel";
 import { CropModal } from "./components/CropModal";
 import { MaskEditorModal } from "./components/MaskEditorModal";
+import { PageNav } from "./components/PageNav";
 import { useRevocableObjectUrl } from "./hooks/useRevocableObjectUrl";
 import { useOverlayTransform } from "./hooks/useOverlayTransform";
 import { useCropExport } from "./hooks/useCropExport";
+import { PAGE_LABELS } from "./lib/pageLabels";
+import { AboutPage } from "./pages/AboutPage";
+import { NotesPage } from "./pages/NotesPage";
+import { DemoPage } from "./pages/DemoPage";
 import "cropperjs/dist/cropper.css";
 
 export default function App() {
   const cropperRef = useRef(null);
   const [clampInside, setClampInside] = useState(true);
+  const [activePage, setActivePage] = useState("viewer");
 
   const baseImage = useRevocableObjectUrl();
   const overlayImage = useRevocableObjectUrl();
@@ -46,10 +52,8 @@ export default function App() {
     overlayTransform.resetOverlayState();
   };
 
-  return (
-    <div className="app" onClick={() => overlayTransform.setSelected(false)}>
-      <h1>Image-Positioner</h1>
-
+  const renderViewer = () => (
+    <div className="viewer-page" onClick={() => overlayTransform.setSelected(false)}>
       <TopControls
         clampInside={clampInside}
         onClampInsideChange={setClampInside}
@@ -162,6 +166,20 @@ export default function App() {
             onClose={cropExport.closeMaskEditor}
           />
         )}
+    </div>
+  );
+
+  return (
+    <div className="app">
+      <h1>Image-Positioner</h1>
+      <PageNav pages={PAGE_LABELS} activePage={activePage} onPageChange={setActivePage} />
+
+      <div className="page-content">
+        {activePage === "viewer" && renderViewer()}
+        {activePage === "about" && <AboutPage />}
+        {activePage === "notes" && <NotesPage />}
+        {activePage === "demo" && <DemoPage />}
+      </div>
     </div>
   );
 }

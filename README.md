@@ -4,6 +4,7 @@ Single-page React app (Vite) for placing an overlay image on top of a base image
 
 ## Features
 
+- In-app page navigation: `Viewer`, `About`, `Notes`, `Demo`
 - Base and overlay image upload (`image/*`)
 - Native pointer-event drag (`onPointerDown`/`Move`/`Up` with pointer capture)
 - Overlay resize slider with aspect-ratio lock
@@ -47,6 +48,11 @@ Auto background removal uses `@imgly/background-removal` (AGPL-3.0).
   - `OverlayControls.jsx`
   - `CoordinatesPanel.jsx`
   - `CropModal.jsx`
+  - `PageNav.jsx`
+- `src/pages/` contains page-level content blocks used by app navigation:
+  - `AboutPage.jsx`
+  - `NotesPage.jsx`
+  - `DemoPage.jsx`
 - `src/hooks/useRevocableObjectUrl.js` centralizes object URL lifecycle/revocation.
 - `src/hooks/useOverlayTransform.js` owns overlay movement, sizing, constraints, and coordinate math.
 - `src/hooks/useCropExport.js` owns crop modal state plus PNG/JPEG XL export behavior.

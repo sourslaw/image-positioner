@@ -68,11 +68,18 @@ Specific discussions reviewed:
 - https://github.com/IIIF/api/issues/2430
 - https://github.com/IIIF/api/pull/2436
 
+### Movable books flap implementation reference
+- CUBAP fold-flip demo (manifest-driven flap + hinge):  
+  https://cubap.github.io/movable-books/demos/fold-flip.html
+- Example manifest used by the demo:  
+  https://cubap.github.io/movable-books/fixtures/manifests/yale-16301942-flap.json
+
 ## What the proposal is based on (method)
 1. Use standard IIIF structures for spatial targeting and annotation (`Canvas`, `Annotation`, selectors).
 2. Use standard `Choice` for fallback discrete states (e.g., flap closed/open).
 3. Introduce custom JSON-LD terms (extension namespace) only for hinge-specific mechanics that IIIF does not natively define.
 4. Keep motion data in structured JSON linked from annotation bodies, preserving interoperability and graceful degradation.
+5. Align field semantics to proven manifest-driven patterns used in fold-flip demos (hinge points + SVG flap region + interactive angle).
 
 ## Confidence / limitations
 - Strong confidence in the described UV `Choice` behavior and IIIF structures (source-verified).

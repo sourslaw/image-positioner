@@ -191,3 +191,25 @@ What would make it more mature/standard-like:
 
 ### Underlying standard model
 - W3C Web Annotation Data Model: https://www.w3.org/TR/annotation-model/
+
+## 11) Comparison to CUBAP fold-flip demo (mapping)
+Reference demo: https://cubap.github.io/movable-books/demos/fold-flip.html
+
+This demo is strongly compatible with the proposal and can be mapped almost 1:1:
+
+- **Hinge axis (demo)**: two `PointSelector` annotations (`x`,`y` point A and point B)  
+  -> **Our extension**: `hinge.p1` and `hinge.p2`.
+- **Flap region (demo)**: `SvgSelector` circle annotation  
+  -> **Our extension**: flap region selector target (any SVG shape, including circle/polygon/path).
+- **Angle slider (demo 0..180)**: interactive runtime state  
+  -> **Our extension**: `angleDeg` runtime value with declared bounds (`minAngleDeg`, `maxAngleDeg`) and `closedAngleDeg`.
+- **Direction/sign (demo implementation detail)**  
+  -> **Our extension**: explicit `clockwisePositive` and optional `hinge.side`.
+- **Front/back flap textures (demo painting annotations)**  
+  -> **Our extension**: same IIIF painting approach; extension does not replace image delivery.
+- **CSS 3D transform + clip-path (demo renderer behavior)**  
+  -> **Our extension**: renderer-agnostic; implementation can use CSS, WebGL, canvas, or native APIs.
+
+### Key difference in purpose
+- The CUBAP demo is a concrete, manifest-driven implementation pattern.
+- Our proposal adds a formal, portable data contract (namespace/profile/validation) so different clients can render the same hinge semantics consistently.
