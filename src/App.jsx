@@ -13,11 +13,13 @@ import { AboutPage } from "./pages/AboutPage";
 import { NotesPage } from "./pages/NotesPage";
 import { DemoPage } from "./pages/DemoPage";
 import "cropperjs/dist/cropper.css";
+import { clamp } from "./lib/uiUtils";
 
 export default function App() {
   const cropperRef = useRef(null);
   const [clampInside, setClampInside] = useState(true);
   const [activePage, setActivePage] = useState("viewer");
+  const [draggingHingeHandle, setDraggingHingeHandle] = useState(null);
 
   const baseImage = useRevocableObjectUrl();
   const overlayImage = useRevocableObjectUrl();
@@ -52,6 +54,20 @@ export default function App() {
     overlayTransform.resetOverlayState();
   };
 
+  const updateHingeFromPointer = (event, handle) => {
+    const overlayNode = overlayTransform.overlayNodeRef.current;
+    if (!overlayNode) return;
+    const bounds = overlayNode.getBoundingClientRect();
+    const normalizedX = clamp((event.clientX - bounds.left) / bounds.width, 0, 1);
+    const normalizedY = clamp((event.clientY - bounds.top) / bounds.height, 0, 1);
+    cropExport.updateHingeLine({
+      ...cropExport.hingeLineNormalized,
+      ...(handle === "start"
+        ? { x1: normalizedX, y1: normalizedY }
+        : { x2: normalizedX, y2: normalizedY }),
+    });
+  };
+
   const renderViewer = () => (
     <div className="viewer-page" onClick={() => overlayTransform.setSelected(false)}>
       <TopControls
@@ -75,7 +91,7 @@ export default function App() {
 
               {activeOverlayUrl && overlayTransform.overlay.width > 0 && (
                 <div
-                  className={`overlay ${overlayTransform.selected ? "selected" : ""}`}
+                  className={`overlay ${overlayTransform.selected ? "selected" : ""} ${cropExport.hingeLineEditEnabled ? "hinge-editing" : ""}`}
                   ref={overlayTransform.overlayNodeRef}
                   tabIndex={0}
                   role="button"
@@ -92,13 +108,83 @@ export default function App() {
                   }}
                   onPointerDown={(event) => {
                     event.stopPropagation();
+                    if (cropExport.hingeLineEditEnabled) return;
                     overlayTransform.onPointerDown(event);
                   }}
-                  onPointerMove={overlayTransform.onPointerMove}
-                  onPointerUp={overlayTransform.onPointerUp}
-                  onPointerCancel={overlayTransform.onPointerUp}
-                  onKeyDown={overlayTransform.onOverlayKeyDown}
+                  onPointerMove={(event) => {
+                    if (!cropExport.hingeLineEditEnabled) {
+                      overlayTransform.onPointerMove(event);
+                    }
+                    if (draggingHingeHandle) {
+                      updateHingeFromPointer(event, draggingHingeHandle);
+                    }
+                  }}
+                  onPointerUp={(event) => {
+                    if (!cropExport.hingeLineEditEnabled) {
+                      overlayTransform.onPointerUp(event);
+                    }
+                    if (draggingHingeHandle) {
+                      setDraggingHingeHandle(null);
+                    }
+                  }}
+                  onPointerCancel={(event) => {
+                    if (!cropExport.hingeLineEditEnabled) {
+                      overlayTransform.onPointerUp(event);
+                    }
+                    if (draggingHingeHandle) {
+                      setDraggingHingeHandle(null);
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (cropExport.hingeLineEditEnabled) return;
+                    overlayTransform.onOverlayKeyDown(event);
+                  }}
                 >
+                  {(cropExport.cropHingeHighlightEnabled || cropExport.hingeLineEditEnabled) &&
+                    cropExport.hingeLineNormalized && (
+                    <svg
+                      className="overlay-hinge-line-svg"
+                      viewBox="0 0 1 1"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <line
+                        className="overlay-hinge-line"
+                        x1={cropExport.hingeLineNormalized.x1}
+                        y1={cropExport.hingeLineNormalized.y1}
+                        x2={cropExport.hingeLineNormalized.x2}
+                        y2={cropExport.hingeLineNormalized.y2}
+                      />
+                      {cropExport.hingeLineEditEnabled && (
+                        <>
+                          <circle
+                            className="overlay-hinge-handle"
+                            cx={cropExport.hingeLineNormalized.x1}
+                            cy={cropExport.hingeLineNormalized.y1}
+                            r={0.03}
+                            onPointerDown={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              setDraggingHingeHandle("start");
+                              updateHingeFromPointer(event, "start");
+                            }}
+                          />
+                          <circle
+                            className="overlay-hinge-handle"
+                            cx={cropExport.hingeLineNormalized.x2}
+                            cy={cropExport.hingeLineNormalized.y2}
+                            r={0.03}
+                            onPointerDown={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              setDraggingHingeHandle("end");
+                              updateHingeFromPointer(event, "end");
+                            }}
+                          />
+                        </>
+                      )}
+                    </svg>
+                  )}
                   <img src={activeOverlayUrl} alt="Overlay" draggable={false} />
                 </div>
               )}
@@ -117,6 +203,9 @@ export default function App() {
             canAdjustOpacity={Boolean(activeOverlayUrl)}
             hasOverlayFile={Boolean(overlayImage.url)}
             hasProcessedOverlay={Boolean(processedOverlayImage.url)}
+            hingeCoordinates={cropExport.hingeCoordinates}
+            hingeLineEditEnabled={cropExport.hingeLineEditEnabled}
+            cropHingeHighlightEnabled={cropExport.cropHingeHighlightEnabled}
             hasCroppedOverlayExport={Boolean(cropExport.croppedOverlayExport)}
             isRemovingBackground={cropExport.isRemovingBackground}
             hasMaskEditorData={Boolean(
@@ -128,6 +217,8 @@ export default function App() {
             onOpacityChange={overlayTransform.setOverlayOpacity}
             onOpenCropEditor={cropExport.openCropEditor}
             onResetCrop={cropExport.clearProcessedOverlay}
+            onToggleHingeLineEdit={cropExport.toggleHingeLineEdit}
+            onCropHingeHighlightToggle={cropExport.onCropHingeHighlightToggle}
             onRemoveBackground={cropExport.removeBackgroundFromCrop}
             onOpenMaskEditor={cropExport.openMaskEditor}
             onExportJxl={cropExport.exportOverlayJxl}

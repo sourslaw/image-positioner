@@ -3,6 +3,8 @@ import { encode as encodeJxl } from "jpegxl/upload";
 import { removeBackground } from "@imgly/background-removal";
 import { clamp, downloadBlob } from "../lib/uiUtils";
 
+const DEFAULT_HINGE_LINE = { x1: 0, y1: 0.5, x2: 1, y2: 0.5 };
+
 export function useCropExport({
   cropperRef,
   processedOverlayImage,
@@ -15,6 +17,10 @@ export function useCropExport({
   const [maskEditorOpen, setMaskEditorOpen] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
   const [isRemovingBackground, setIsRemovingBackground] = useState(false);
+  const [cropHingeHighlightEnabled, setCropHingeHighlightEnabled] = useState(false);
+  const [hingeLineNormalized, setHingeLineNormalized] = useState(DEFAULT_HINGE_LINE);
+  const [hingeCoordinates, setHingeCoordinates] = useState(null);
+  const [hingeLineEditEnabled, setHingeLineEditEnabled] = useState(false);
 
   const getImageDataFromBlob = (blob) =>
     new Promise((resolve, reject) => {
@@ -72,6 +78,8 @@ export function useCropExport({
     setOriginalCropImageData(null);
     setMaskEditorOpen(false);
     setExportStatus("");
+    setHingeCoordinates(null);
+    setHingeLineEditEnabled(false);
   };
 
   const openCropEditor = () => {
@@ -88,6 +96,41 @@ export function useCropExport({
     if (!Number.isFinite(nextRotation)) return;
     setCropRotationDeg(nextRotation);
     cropperRef.current?.cropper.rotateTo(nextRotation);
+  };
+
+  const onCropHingeHighlightToggle = (event) => {
+    setCropHingeHighlightEnabled(Boolean(event.target.checked));
+  };
+
+  const updateHingeLine = (nextLine) => {
+    const appliedHingeLine =
+      nextLine &&
+      Number.isFinite(nextLine.x1) &&
+      Number.isFinite(nextLine.y1) &&
+      Number.isFinite(nextLine.x2) &&
+      Number.isFinite(nextLine.y2)
+        ? {
+            x1: clamp(nextLine.x1, 0, 1),
+            y1: clamp(nextLine.y1, 0, 1),
+            x2: clamp(nextLine.x2, 0, 1),
+            y2: clamp(nextLine.y2, 0, 1),
+          }
+        : DEFAULT_HINGE_LINE;
+    setHingeLineNormalized(appliedHingeLine);
+    if (croppedOverlayExport?.width && croppedOverlayExport?.height) {
+      setHingeCoordinates({
+        x1: Math.round(appliedHingeLine.x1 * (croppedOverlayExport.width - 1)),
+        y1: Math.round(appliedHingeLine.y1 * (croppedOverlayExport.height - 1)),
+        x2: Math.round(appliedHingeLine.x2 * (croppedOverlayExport.width - 1)),
+        y2: Math.round(appliedHingeLine.y2 * (croppedOverlayExport.height - 1)),
+      });
+    } else {
+      setHingeCoordinates(null);
+    }
+  };
+
+  const toggleHingeLineEdit = () => {
+    setHingeLineEditEnabled((prev) => !prev);
   };
 
   const applyCrop = () => {
@@ -127,6 +170,12 @@ export function useCropExport({
       setOriginalCropImageData(
         new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height)
       );
+      setHingeCoordinates({
+        x1: Math.round(hingeLineNormalized.x1 * (canvas.width - 1)),
+        y1: Math.round(hingeLineNormalized.y1 * (canvas.height - 1)),
+        x2: Math.round(hingeLineNormalized.x2 * (canvas.width - 1)),
+        y2: Math.round(hingeLineNormalized.y2 * (canvas.height - 1)),
+      });
       setExportStatus("");
       applyCroppedDimensions(canvas.width, canvas.height);
       setCropEditorOpen(false);
@@ -253,10 +302,17 @@ export function useCropExport({
     exportStatus,
     isRemovingBackground,
     croppedExportSize,
+    cropHingeHighlightEnabled,
+    hingeLineNormalized,
+    hingeCoordinates,
+    hingeLineEditEnabled,
     openCropEditor,
     closeCropEditor,
     clearProcessedOverlay,
     onCropRotationChange,
+    onCropHingeHighlightToggle,
+    toggleHingeLineEdit,
+    updateHingeLine,
     applyCrop,
     removeBackgroundFromCrop,
     openMaskEditor,

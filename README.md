@@ -10,6 +10,7 @@ Single-page React app (Vite) for placing an overlay image on top of a base image
 - Overlay resize slider with aspect-ratio lock
 - Overlay opacity slider for easier alignment
 - Overlay crop + rotation editor powered by react-cropper
+- Main-view hinge line editor toggle under crop controls (drag endpoints directly on overlay) with endpoint coordinates output
 - Cropped output preserves native crop pixel dimensions
 - One-click auto background removal on the cropped overlay (IMG.LY in-browser model)
 - Keep/Remove brush correction panel for manual mask refinement after auto-removal

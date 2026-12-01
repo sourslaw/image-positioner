@@ -160,6 +160,26 @@
 - Use a small extension vocabulary (`flap:*`) for hinge mechanics and movement semantics.
 - Keep dense time-series in external datasets referenced from annotations.
 
+## 8.1) Axis-aligned edge mapping (rectangle helper)
+For a rectangular flap with bounds `left=L`, `top=T`, `right=R`, `bottom=B`:
+
+- left hinge: `(L,T)` -> `(L,B)`
+- right hinge: `(R,T)` -> `(R,B)`
+- top hinge: `(L,T)` -> `(R,T)`
+- bottom hinge: `(L,B)` -> `(R,B)`
+
+If a left hinge is stored as `p1=(x1,y1)`, `p2=(x2,y2)`, then:
+- `x1 = x2 = L`
+- `y1 = T`
+- `y2 = B`
+
+Equivalent other edges from that frame:
+- right: `(R,y1)` -> `(R,y2)`
+- top: `(x1,y1)` -> `(R,y1)`
+- bottom: `(x2,y2)` -> `(R,y2)`
+
+Note: `R` must be known (for example `R = L + flapWidth`).
+
 ## 9) Extension-structure fit (does this follow typical IIIF extension patterns?)
 Yes, this proposal is aligned with common IIIF extension structure patterns:
 - introduces namespaced custom terms (`flap:*`) rather than redefining core IIIF terms,

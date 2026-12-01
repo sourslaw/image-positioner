@@ -8,6 +8,9 @@ export function OverlayControls({
   canAdjustOpacity,
   hasOverlayFile,
   hasProcessedOverlay,
+  hingeCoordinates,
+  hingeLineEditEnabled,
+  cropHingeHighlightEnabled,
   hasCroppedOverlayExport,
   isRemovingBackground,
   hasMaskEditorData,
@@ -17,6 +20,8 @@ export function OverlayControls({
   onOpacityChange,
   onOpenCropEditor,
   onResetCrop,
+  onToggleHingeLineEdit,
+  onCropHingeHighlightToggle,
   onRemoveBackground,
   onOpenMaskEditor,
   onExportJxl,
@@ -64,6 +69,30 @@ export function OverlayControls({
           Reset crop
         </button>
       </div>
+      <button
+        type="button"
+        onClick={onToggleHingeLineEdit}
+        disabled={!hasProcessedOverlay}
+      >
+        {hingeLineEditEnabled ? "Done moving hinge line" : "Move hinge line"}
+      </button>
+
+      <label className="checkbox" htmlFor="hinge-highlight-toggle">
+        <input
+          id="hinge-highlight-toggle"
+          type="checkbox"
+          checked={cropHingeHighlightEnabled}
+          onChange={onCropHingeHighlightToggle}
+          disabled={!hasOverlayFile}
+        />
+        Highlight hinge line in crop editor
+      </label>
+      {hingeCoordinates && (
+        <p className="export-info">
+          Hinge endpoints (crop px): ({hingeCoordinates.x1}, {hingeCoordinates.y1}) → (
+          {hingeCoordinates.x2}, {hingeCoordinates.y2})
+        </p>
+      )}
 
       <div className="export-actions">
         <button

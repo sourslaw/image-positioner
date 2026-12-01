@@ -99,6 +99,22 @@ Each sample **MUST** contain:
 Each sample **MAY** contain:
 - `tx`, `ty`, `scale` (for advanced correction)
 
+## 5.4 Minimum vs recommended payload for viewers
+For basic hinge-capable playback, the minimum useful payload is:
+- `hinge.p1`
+- `hinge.p2`
+
+However, robust viewer interoperability **SHOULD** include:
+- flap region geometry/mask (so the client knows exactly what rotates),
+- angle semantics (`closedAngleDeg`, `minAngleDeg`, `maxAngleDeg`),
+- rotation sign convention (`clockwisePositive`),
+- optional `hinge.side` where side semantics are needed.
+
+Rationale:
+- With only two hinge points, a client can define a rotation axis.
+- Without flap region data, a client may not reliably determine which pixels/object to rotate.
+- Without angle/sign constraints, interaction behavior can diverge between clients.
+
 ---
 
 ## 6. Validation rules (normative)
@@ -275,3 +291,25 @@ A UV flap plugin/extension **SHOULD**:
 2. Create UV prototype plugin for Level B.
 3. Add cookbook-style examples and validation fixtures.
 4. Socialize with IIIF 3D/Presentation community for feedback.
+
+---
+
+## 12. Axis-aligned edge mapping (rectangle helper)
+For a rectangular flap with bounds `left=L`, `top=T`, `right=R`, `bottom=B`:
+
+- left hinge: `(L,T)` -> `(L,B)`
+- right hinge: `(R,T)` -> `(R,B)`
+- top hinge: `(L,T)` -> `(R,T)`
+- bottom hinge: `(L,B)` -> `(R,B)`
+
+If a left hinge is stored as `p1=(x1,y1)`, `p2=(x2,y2)`, then:
+- `x1 = x2 = L`
+- `y1 = T`
+- `y2 = B`
+
+Equivalent other edges from that frame:
+- right: `(R,y1)` -> `(R,y2)`
+- top: `(x1,y1)` -> `(R,y1)`
+- bottom: `(x2,y2)` -> `(R,y2)`
+
+Note: `R` must be known (for example `R = L + flapWidth`).
