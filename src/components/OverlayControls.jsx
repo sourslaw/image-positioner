@@ -16,12 +16,15 @@ export function OverlayControls({
   hasMaskEditorData,
   exportStatus,
   croppedExportSize,
+  hingeMetadata,
   onResizeWidth,
   onOpacityChange,
   onOpenCropEditor,
   onResetCrop,
   onToggleHingeLineEdit,
   onCropHingeHighlightToggle,
+  onHingeMetadataFieldChange,
+  onExportHingeMetadata,
   onRemoveBackground,
   onOpenMaskEditor,
   onExportJxl,
@@ -93,6 +96,95 @@ export function OverlayControls({
           {hingeCoordinates.x2}, {hingeCoordinates.y2})
         </p>
       )}
+
+      <details className="hinge-metadata">
+        <summary>Hinge metadata</summary>
+        <div className="hinge-metadata-grid">
+          <label htmlFor="closed-angle">
+            Closed angle (deg)
+            <input
+              id="closed-angle"
+              type="number"
+              value={hingeMetadata.closedAngleDeg}
+              onChange={(event) => onHingeMetadataFieldChange("closedAngleDeg", event.target.value)}
+            />
+          </label>
+          <label htmlFor="min-angle">
+            Min angle (deg)
+            <input
+              id="min-angle"
+              type="number"
+              value={hingeMetadata.minAngleDeg}
+              onChange={(event) => onHingeMetadataFieldChange("minAngleDeg", event.target.value)}
+            />
+          </label>
+          <label htmlFor="max-angle">
+            Max angle (deg)
+            <input
+              id="max-angle"
+              type="number"
+              value={hingeMetadata.maxAngleDeg}
+              onChange={(event) => onHingeMetadataFieldChange("maxAngleDeg", event.target.value)}
+            />
+          </label>
+          <label htmlFor="pivot-x">
+            Pivot x (optional)
+            <input
+              id="pivot-x"
+              type="number"
+              value={hingeMetadata.pivotX}
+              onChange={(event) => onHingeMetadataFieldChange("pivotX", event.target.value)}
+            />
+          </label>
+          <label htmlFor="pivot-y">
+            Pivot y (optional)
+            <input
+              id="pivot-y"
+              type="number"
+              value={hingeMetadata.pivotY}
+              onChange={(event) => onHingeMetadataFieldChange("pivotY", event.target.value)}
+            />
+          </label>
+          <label htmlFor="confidence">
+            Confidence (0-1)
+            <input
+              id="confidence"
+              type="number"
+              min={0}
+              max={1}
+              step={0.01}
+              value={hingeMetadata.confidence}
+              onChange={(event) => onHingeMetadataFieldChange("confidence", event.target.value)}
+            />
+          </label>
+          <label htmlFor="source-type">
+            Source type
+            <select
+              id="source-type"
+              value={hingeMetadata.sourceType}
+              onChange={(event) => onHingeMetadataFieldChange("sourceType", event.target.value)}
+            >
+              <option value="manual">Manual</option>
+              <option value="auto">Auto</option>
+              <option value="hybrid">Hybrid</option>
+            </select>
+          </label>
+          <label className="checkbox" htmlFor="clockwise-positive">
+            <input
+              id="clockwise-positive"
+              type="checkbox"
+              checked={hingeMetadata.clockwisePositive}
+              onChange={(event) =>
+                onHingeMetadataFieldChange("clockwisePositive", event.target.checked)
+              }
+            />
+            Clockwise positive
+          </label>
+        </div>
+        <button type="button" onClick={onExportHingeMetadata} disabled={!hingeCoordinates}>
+          Export hinge metadata JSON
+        </button>
+      </details>
 
       <div className="export-actions">
         <button

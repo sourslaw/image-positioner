@@ -54,6 +54,14 @@ export default function App() {
     overlayTransform.resetOverlayState();
   };
 
+  const handleExportHingeMetadata = () => {
+    cropExport.exportHingeMetadata({
+      baseNatural: overlayTransform.baseNatural,
+      scaleX: overlayTransform.scaleX,
+      scaleY: overlayTransform.scaleY,
+    });
+  };
+
   const updateHingeFromPointer = (event, handle) => {
     const overlayNode = overlayTransform.overlayNodeRef.current;
     if (!overlayNode) return;
@@ -213,12 +221,15 @@ export default function App() {
             )}
             exportStatus={cropExport.exportStatus}
             croppedExportSize={cropExport.croppedExportSize}
+            hingeMetadata={cropExport.hingeMetadata}
             onResizeWidth={overlayTransform.onResizeWidth}
             onOpacityChange={overlayTransform.setOverlayOpacity}
             onOpenCropEditor={cropExport.openCropEditor}
             onResetCrop={cropExport.clearProcessedOverlay}
             onToggleHingeLineEdit={cropExport.toggleHingeLineEdit}
             onCropHingeHighlightToggle={cropExport.onCropHingeHighlightToggle}
+            onHingeMetadataFieldChange={cropExport.updateHingeMetadataField}
+            onExportHingeMetadata={handleExportHingeMetadata}
             onRemoveBackground={cropExport.removeBackgroundFromCrop}
             onOpenMaskEditor={cropExport.openMaskEditor}
             onExportJxl={cropExport.exportOverlayJxl}

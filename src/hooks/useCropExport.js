@@ -4,6 +4,16 @@ import { removeBackground } from "@imgly/background-removal";
 import { clamp, downloadBlob } from "../lib/uiUtils";
 
 const DEFAULT_HINGE_LINE = { x1: 0, y1: 0.5, x2: 1, y2: 0.5 };
+const DEFAULT_HINGE_METADATA = {
+  closedAngleDeg: 0,
+  minAngleDeg: 0,
+  maxAngleDeg: 180,
+  clockwisePositive: true,
+  pivotX: "",
+  pivotY: "",
+  confidence: "",
+  sourceType: "manual",
+};
 
 export function useCropExport({
   cropperRef,
@@ -21,6 +31,7 @@ export function useCropExport({
   const [hingeLineNormalized, setHingeLineNormalized] = useState(DEFAULT_HINGE_LINE);
   const [hingeCoordinates, setHingeCoordinates] = useState(null);
   const [hingeLineEditEnabled, setHingeLineEditEnabled] = useState(false);
+  const [hingeMetadata, setHingeMetadata] = useState(DEFAULT_HINGE_METADATA);
 
   const getImageDataFromBlob = (blob) =>
     new Promise((resolve, reject) => {
@@ -131,6 +142,67 @@ export function useCropExport({
 
   const toggleHingeLineEdit = () => {
     setHingeLineEditEnabled((prev) => !prev);
+  };
+
+  const updateHingeMetadataField = (field, value) => {
+    setHingeMetadata((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const exportHingeMetadata = ({ baseNatural, scaleX, scaleY }) => {
+    if (!croppedOverlayExport || !hingeCoordinates) return;
+    const width = croppedOverlayExport.width;
+    const height = croppedOverlayExport.height;
+    const areaPx2 = width * height;
+    const payload = {
+      version: "1.0",
+      coordinateFrame: {
+        origin: "top-left",
+        xAxis: "right-positive",
+        yAxis: "down-positive",
+        canvasWidth: baseNatural?.width ?? 0,
+        canvasHeight: baseNatural?.height ?? 0,
+        scaleX: Number(scaleX ?? 1),
+        scaleY: Number(scaleY ?? 1),
+      },
+      flap: {
+        regionType: "crop-rectangle",
+        width,
+        height,
+        areaPx2,
+      },
+      hinge: {
+        p1: { x: hingeCoordinates.x1, y: hingeCoordinates.y1 },
+        p2: { x: hingeCoordinates.x2, y: hingeCoordinates.y2 },
+        closedAngleDeg: Number(hingeMetadata.closedAngleDeg),
+        minAngleDeg: Number(hingeMetadata.minAngleDeg),
+        maxAngleDeg: Number(hingeMetadata.maxAngleDeg),
+        clockwisePositive: Boolean(hingeMetadata.clockwisePositive),
+      },
+      quality: {
+        sourceType: hingeMetadata.sourceType,
+        confidence:
+          hingeMetadata.confidence === "" ? null : Number(hingeMetadata.confidence),
+      },
+      provenance: {
+        createdAt: new Date().toISOString(),
+      },
+    };
+
+    if (hingeMetadata.pivotX !== "" && hingeMetadata.pivotY !== "") {
+      payload.hinge.pivot = {
+        x: Number(hingeMetadata.pivotX),
+        y: Number(hingeMetadata.pivotY),
+      };
+    }
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    downloadBlob(blob, "hinge-metadata.json");
+    setExportStatus("Exported hinge-metadata.json");
   };
 
   const applyCrop = () => {
@@ -306,6 +378,7 @@ export function useCropExport({
     hingeLineNormalized,
     hingeCoordinates,
     hingeLineEditEnabled,
+    hingeMetadata,
     openCropEditor,
     closeCropEditor,
     clearProcessedOverlay,
@@ -313,6 +386,8 @@ export function useCropExport({
     onCropHingeHighlightToggle,
     toggleHingeLineEdit,
     updateHingeLine,
+    updateHingeMetadataField,
+    exportHingeMetadata,
     applyCrop,
     removeBackgroundFromCrop,
     openMaskEditor,

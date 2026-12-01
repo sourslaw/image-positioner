@@ -211,6 +211,50 @@ h1 {
   cursor: pointer;
 }
 
+.hinge-metadata {
+  border: 1px solid #3d3d3d;
+  border-radius: 6px;
+  padding: 0.5rem;
+  background: #191919;
+}
+
+.hinge-metadata summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.hinge-metadata-grid {
+  margin-top: 0.55rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hinge-metadata-grid label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.hinge-metadata-grid input,
+.hinge-metadata-grid select {
+  padding: 0.42rem 0.5rem;
+  border: 1px solid #4a4a4a;
+  border-radius: 6px;
+  background: #121212;
+  color: inherit;
+}
+
+.hinge-metadata button {
+  margin-top: 0.6rem;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #4a4a4a;
+  border-radius: 6px;
+  background: #2a2a2a;
+  color: inherit;
+  cursor: pointer;
+}
+
 .export-actions {
   display: flex;
   flex-wrap: wrap;
