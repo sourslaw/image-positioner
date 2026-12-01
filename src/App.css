@@ -109,6 +109,11 @@ h1 {
   background: #1c1c1c;
 }
 
+.base-wrap.hinge-preview-active {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
 .base-wrap > img {
   display: block;
   max-width: min(800px, 100%);
@@ -126,6 +131,8 @@ h1 {
   cursor: grab;
   outline: none;
   will-change: transform;
+  transform-style: preserve-3d;
+  transform-origin: top left;
 }
 
 .overlay:active {
@@ -148,6 +155,7 @@ h1 {
   width: 100%;
   display: block;
   pointer-events: none;
+  backface-visibility: hidden;
 }
 
 .overlay-hinge-line-svg {

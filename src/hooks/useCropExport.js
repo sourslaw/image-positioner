@@ -32,6 +32,8 @@ export function useCropExport({
   const [hingeCoordinates, setHingeCoordinates] = useState(null);
   const [hingeLineEditEnabled, setHingeLineEditEnabled] = useState(false);
   const [hingeMetadata, setHingeMetadata] = useState(DEFAULT_HINGE_METADATA);
+  const [hingePreviewEnabled, setHingePreviewEnabled] = useState(false);
+  const [hingePreviewAngleDeg, setHingePreviewAngleDeg] = useState(0);
 
   const getImageDataFromBlob = (blob) =>
     new Promise((resolve, reject) => {
@@ -91,6 +93,8 @@ export function useCropExport({
     setExportStatus("");
     setHingeCoordinates(null);
     setHingeLineEditEnabled(false);
+    setHingePreviewEnabled(false);
+    setHingePreviewAngleDeg(0);
   };
 
   const openCropEditor = () => {
@@ -149,6 +153,16 @@ export function useCropExport({
       ...prev,
       [field]: value,
     }));
+  };
+
+  const onHingePreviewToggle = (event) => {
+    setHingePreviewEnabled(Boolean(event.target.checked));
+  };
+
+  const onHingePreviewAngleChange = (event) => {
+    const nextAngle = Number(event.target.value);
+    if (!Number.isFinite(nextAngle)) return;
+    setHingePreviewAngleDeg(clamp(nextAngle, 0, 180));
   };
 
   const exportHingeMetadata = ({ baseNatural, scaleX, scaleY }) => {
@@ -379,6 +393,8 @@ export function useCropExport({
     hingeCoordinates,
     hingeLineEditEnabled,
     hingeMetadata,
+    hingePreviewEnabled,
+    hingePreviewAngleDeg,
     openCropEditor,
     closeCropEditor,
     clearProcessedOverlay,
@@ -387,6 +403,8 @@ export function useCropExport({
     toggleHingeLineEdit,
     updateHingeLine,
     updateHingeMetadataField,
+    onHingePreviewToggle,
+    onHingePreviewAngleChange,
     exportHingeMetadata,
     applyCrop,
     removeBackgroundFromCrop,

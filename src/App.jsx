@@ -76,6 +76,26 @@ export default function App() {
     });
   };
 
+  const getOverlayTransform = () => {
+    const baseTranslate = `translate(${overlayTransform.overlay.x}px, ${overlayTransform.overlay.y}px)`;
+    if (
+      !cropExport.hingePreviewEnabled ||
+      !cropExport.hingeLineNormalized ||
+      overlayTransform.overlay.width <= 0 ||
+      overlayTransform.overlayHeight <= 0
+    ) {
+      return baseTranslate;
+    }
+
+    const { x1, y1, x2, y2 } = cropExport.hingeLineNormalized;
+    const midpointX = ((x1 + x2) / 2) * overlayTransform.overlay.width;
+    const midpointY = ((y1 + y2) / 2) * overlayTransform.overlayHeight;
+    const hingeAxisAngleDeg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+    const flapAngle = cropExport.hingePreviewAngleDeg;
+
+    return `${baseTranslate} translate(${midpointX}px, ${midpointY}px) rotate(${hingeAxisAngleDeg}deg) rotateX(${-flapAngle}deg) rotate(${-hingeAxisAngleDeg}deg) translate(${-midpointX}px, ${-midpointY}px)`;
+  };
+
   const renderViewer = () => (
     <div className="viewer-page" onClick={() => overlayTransform.setSelected(false)}>
       <TopControls
@@ -88,7 +108,9 @@ export default function App() {
       <div className="layout">
         <div className="workspace">
           {baseImage.url ? (
-            <div className="base-wrap">
+            <div
+              className={`base-wrap ${cropExport.hingePreviewEnabled ? "hinge-preview-active" : ""}`}
+            >
               <img
                 ref={overlayTransform.baseImgRef}
                 src={baseImage.url}
@@ -107,7 +129,7 @@ export default function App() {
                   style={{
                     width: `${overlayTransform.overlay.width}px`,
                     opacity: overlayTransform.overlayOpacity,
-                    transform: `translate(${overlayTransform.overlay.x}px, ${overlayTransform.overlay.y}px)`,
+                    transform: getOverlayTransform(),
                   }}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -214,6 +236,8 @@ export default function App() {
             hingeCoordinates={cropExport.hingeCoordinates}
             hingeLineEditEnabled={cropExport.hingeLineEditEnabled}
             cropHingeHighlightEnabled={cropExport.cropHingeHighlightEnabled}
+            hingePreviewEnabled={cropExport.hingePreviewEnabled}
+            hingePreviewAngleDeg={cropExport.hingePreviewAngleDeg}
             hasCroppedOverlayExport={Boolean(cropExport.croppedOverlayExport)}
             isRemovingBackground={cropExport.isRemovingBackground}
             hasMaskEditorData={Boolean(
@@ -228,6 +252,8 @@ export default function App() {
             onResetCrop={cropExport.clearProcessedOverlay}
             onToggleHingeLineEdit={cropExport.toggleHingeLineEdit}
             onCropHingeHighlightToggle={cropExport.onCropHingeHighlightToggle}
+            onHingePreviewToggle={cropExport.onHingePreviewToggle}
+            onHingePreviewAngleChange={cropExport.onHingePreviewAngleChange}
             onHingeMetadataFieldChange={cropExport.updateHingeMetadataField}
             onExportHingeMetadata={handleExportHingeMetadata}
             onRemoveBackground={cropExport.removeBackgroundFromCrop}

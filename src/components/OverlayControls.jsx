@@ -11,6 +11,8 @@ export function OverlayControls({
   hingeCoordinates,
   hingeLineEditEnabled,
   cropHingeHighlightEnabled,
+  hingePreviewEnabled,
+  hingePreviewAngleDeg,
   hasCroppedOverlayExport,
   isRemovingBackground,
   hasMaskEditorData,
@@ -23,6 +25,8 @@ export function OverlayControls({
   onResetCrop,
   onToggleHingeLineEdit,
   onCropHingeHighlightToggle,
+  onHingePreviewToggle,
+  onHingePreviewAngleChange,
   onHingeMetadataFieldChange,
   onExportHingeMetadata,
   onRemoveBackground,
@@ -90,6 +94,33 @@ export function OverlayControls({
         />
         Highlight hinge line in crop editor
       </label>
+      <label className="checkbox" htmlFor="hinge-preview-toggle">
+        <input
+          id="hinge-preview-toggle"
+          type="checkbox"
+          checked={hingePreviewEnabled}
+          onChange={onHingePreviewToggle}
+          disabled={!hasProcessedOverlay}
+        />
+        Preview hinge movement
+      </label>
+      {hingePreviewEnabled && (
+        <>
+          <label htmlFor="hinge-preview-angle">
+            Hinge preview angle ({Math.round(hingePreviewAngleDeg)}°)
+          </label>
+          <input
+            id="hinge-preview-angle"
+            type="range"
+            min={0}
+            max={180}
+            step={1}
+            value={hingePreviewAngleDeg}
+            onChange={onHingePreviewAngleChange}
+            disabled={!hasProcessedOverlay}
+          />
+        </>
+      )}
       {hingeCoordinates && (
         <p className="export-info">
           Hinge endpoints (crop px): ({hingeCoordinates.x1}, {hingeCoordinates.y1}) → (
